@@ -45,3 +45,21 @@ export const login = async (req, res) => {
 
   return res.status(200).json(createAuthResponse(user));
 };
+export const getCurrentUser = async (req, res) => {
+  const user = await User.findById(req.userId).select('email');
+
+  if (!user) {
+    return res.status(404).json({
+      success: false,
+      message: 'User not found.',
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: user._id.toString(),
+      email: user.email,
+    },
+  });
+};
