@@ -1,0 +1,47 @@
+import User from '../models/User.js';
+import { createAccessToken } from '../config/jwt.js';
+
+const createAuthResponse = (user) => ({
+  success: true,
+  token: createAccessToken(user._id.toString()),
+  tokenType: 'Bearer',
+  user: {
+    id: user._id.toString(),
+    email: user.email,
+  },
+});
+
+export const register = async (req, res) => {
+  try {
+    const user = await User.create({
+      email: req.body.email,
+      password: req.body.password,
+    });
+
+    return res.status(201).json(createAuthResponse(user));
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'An account with this email already exists.',
+      });
+    }
+
+    throw error;
+  }
+};
+
+export const login = async (req, res) => {
+  const user = await User.findOne({ email: req.body.email }).select(
+    '+password',
+  );
+
+  if (!user || !(await user.comparePassword(req.body.password))) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid email or password.',
+    });
+  }
+
+  return res.status(200).json(createAuthResponse(user));
+};

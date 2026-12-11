@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 import express from 'express';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
+import { validateJwtConfig } from './config/jwt.js';
+import authRoutes from './routes/authRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 
 dotenv.config();
@@ -14,6 +16,7 @@ app.use(express.json());
 app.use(cors({ origin: process.env.FRONTEND_URL }));
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
@@ -51,6 +54,8 @@ const listen = () =>
 
 const startServer = async () => {
   try {
+    validateJwtConfig();
+
     if (!process.env.FRONTEND_URL) {
       throw new Error('FRONTEND_URL is required.');
     }
