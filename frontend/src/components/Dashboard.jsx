@@ -64,10 +64,12 @@ const Dashboard = ({ onViewApplications }) => {
       <header className="page-heading">
         <div>
           <p className="page-eyebrow">Overview</p>
-          <h1>Application dashboard</h1>
+          <h1>Overview</h1>
+          <p className="dashboard-subtitle">Track your job search progress.</p>
         </div>
         <button className="primary-button" type="button" onClick={onViewApplications}>
-          Manage applications
+          <span aria-hidden="true">+</span>
+          Add application
         </button>
       </header>
 
@@ -77,63 +79,141 @@ const Dashboard = ({ onViewApplications }) => {
         <div className="content-loading" role="status">Loading dashboard…</div>
       ) : (
         <>
-          <section className="stat-grid" aria-label="Application statistics">
-            {[
-              ['Total', stats.total, 'all'],
-              ['Applied', stats.Applied, 'applied'],
-              ['Interview', stats.Interview, 'interview'],
-              ['Selected', stats.Selected, 'selected'],
-              ['Rejected', stats.Rejected, 'rejected'],
-            ].map(([label, count, tone]) => (
-              <article className="stat-card" key={label}>
-                <span className={`stat-dot stat-dot-${tone}`} aria-hidden="true" />
-                <p>{label}</p>
-                <strong>{count}</strong>
-              </article>
-            ))}
-          </section>
-
-          <section className="recent-card">
-            <div className="section-heading">
+          <section className="pipeline-panel" aria-labelledby="pipeline-title">
+            <div className="pipeline-panel-header">
               <div>
-                <p className="page-eyebrow">Latest activity</p>
-                <h2>Recent applications</h2>
+                <p className="page-eyebrow">Application pipeline</p>
+                <h2 id="pipeline-title">Where your applications stand</h2>
               </div>
-              {recent.length > 0 && (
-                <button className="text-button" type="button" onClick={onViewApplications}>
-                  View all
-                </button>
-              )}
+              <div className="pipeline-total">
+                <strong>{stats.total}</strong>
+                <span>Total applications</span>
+              </div>
             </div>
 
-            {recent.length === 0 ? (
-              <div className="empty-state">
-                <h3>No applications yet</h3>
-                <p>Add your first opportunity to start tracking your job search.</p>
-                <button className="primary-button" type="button" onClick={onViewApplications}>
-                  Open applications
-                </button>
-              </div>
-            ) : (
-              <div className="recent-list">
-                {recent.map((application) => (
-                  <article className="recent-row" key={application.id}>
-                    <div className="company-avatar" aria-hidden="true">
-                      {application.company?.[0]?.toUpperCase()}
-                    </div>
-                    <div className="recent-copy">
-                      <strong>{application.company}</strong>
-                      <span>{application.position}</span>
-                    </div>
-                    <span className={`status-badge status-${application.status?.toLowerCase()}`}>
-                      {application.status}
-                    </span>
-                    <time>{formatDate(application.appliedDate)}</time>
-                  </article>
-                ))}
-              </div>
-            )}
+            <div className="pipeline-bar" aria-label="Application status distribution">
+              {statuses.map((status) => {
+                const width = stats.total > 0 ? (stats[status] / stats.total) * 100 : 0
+                return (
+                  <span
+                    key={status}
+                    className={`pipeline-segment pipeline-${status.toLowerCase()}`}
+                    style={{ width: `${width}%` }}
+                    title={`${status}: ${stats[status]}`}
+                  />
+                )
+              })}
+            </div>
+
+            <div className="pipeline-stages">
+              {[
+                ['Applied', stats.Applied, 'applied'],
+                ['Interview', stats.Interview, 'interview'],
+                ['Selected', stats.Selected, 'selected'],
+                ['Rejected', stats.Rejected, 'rejected'],
+              ].map(([label, count, tone]) => (
+                <article className="pipeline-stage" key={label}>
+                  <div className="pipeline-stage-heading">
+                    <span className={`pipeline-dot pipeline-dot-${tone}`} aria-hidden="true" />
+                    <p>{label}</p>
+                  </div>
+                  <strong>{count}</strong>
+                </article>
+              ))}
+            </div>
           </section>
+
+          <section className="dashboard-insights" aria-label="Application insights">
+            <article className="insight-card">
+              <p>Active applications</p>
+              <strong>{stats.Applied + stats.Interview}</strong>
+              <span>Applied and Interview</span>
+            </article>
+            <article className="insight-card">
+              <p>In interview</p>
+              <strong>{stats.Interview}</strong>
+              <span>{stats.total > 0 ? `${Math.round((stats.Interview / stats.total) * 100)}% of applications` : 'No applications yet'}</span>
+            </article>
+            <article className="insight-card">
+              <p>Recent applications</p>
+              <strong>{recent.length}</strong>
+              <span>Latest records</span>
+            </article>
+          </section>
+
+          <div className="dashboard-content-grid">
+            <section className="recent-card" aria-labelledby="recent-title">
+              <div className="section-heading">
+                <div>
+                  <p className="page-eyebrow">Latest activity</p>
+                  <h2 id="recent-title">Recent applications</h2>
+                </div>
+                {recent.length > 0 && (
+                  <button className="text-button" type="button" onClick={onViewApplications}>
+                    View all
+                  </button>
+                )}
+              </div>
+
+              {recent.length === 0 ? (
+                <div className="empty-state">
+                  <h3>No applications yet</h3>
+                  <p>Add your first opportunity to start tracking your job search.</p>
+                  <button className="primary-button" type="button" onClick={onViewApplications}>
+                    Open applications
+                  </button>
+                </div>
+              ) : (
+                <div className="recent-list">
+                  {recent.map((application) => (
+                    <article className="recent-row" key={application.id}>
+                      <div className="company-avatar" aria-hidden="true">
+                        {application.company?.[0]?.toUpperCase()}
+                      </div>
+                      <div className="recent-copy">
+                        <strong>{application.company}</strong>
+                        <span>{application.position}</span>
+                      </div>
+                      <div className="recent-meta">
+                        <span>{application.location || application.jobType || 'Details not set'}</span>
+                        <time>{formatDate(application.appliedDate)}</time>
+                      </div>
+                      <span className={`status-badge status-${application.status?.toLowerCase()}`}>
+                        {application.status}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <aside className="status-breakdown" aria-labelledby="status-breakdown-title">
+              <div className="section-heading">
+                <div>
+                  <p className="page-eyebrow">Status</p>
+                  <h2 id="status-breakdown-title">Breakdown</h2>
+                </div>
+              </div>
+              <div className="status-breakdown-list">
+                {[
+                  ['Applied', stats.Applied, 'applied'],
+                  ['Interview', stats.Interview, 'interview'],
+                  ['Selected', stats.Selected, 'selected'],
+                  ['Rejected', stats.Rejected, 'rejected'],
+                ].map(([label, count, tone]) => {
+                  const share = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0
+                  return (
+                    <div className="status-breakdown-row" key={label}>
+                      <span className={`status-breakdown-dot status-breakdown-dot-${tone}`} aria-hidden="true" />
+                      <span>{label}</span>
+                      <strong>{count}</strong>
+                      <small>{share}%</small>
+                    </div>
+                  )
+                })}
+              </div>
+            </aside>
+          </div>
         </>
       )}
     </div>

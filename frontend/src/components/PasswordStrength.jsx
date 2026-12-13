@@ -20,7 +20,7 @@ const PasswordStrength = ({ password }) => {
         aria-valuemax={5}
         aria-valuenow={score}
         aria-valuetext={strength}
-        style={{ '--strength-color': score < 2 ? '#ff8296' : score < 4 ? '#f5c46b' : '#69dfbd' }}
+        style={{ '--strength-color': score < 2 ? 'var(--color-danger)' : score < 4 ? 'var(--color-warning)' : 'var(--color-success)' }}
       >
         {checks.map((_, index) => (
           <span
