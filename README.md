@@ -2,6 +2,14 @@
 
 ApplyFlow is a full-stack job application tracking website that helps users organize opportunities while they search for a job. It provides a secure account area, application status tracking, search and filtering, pagination, and basic job-search statistics.
 
+## Live Demo
+
+- **Frontend:** [ApplyFlow](https://apply-flow-tawny-iota.vercel.app/)
+- **Backend Health Check:** [API Health](https://applyflow-backend-d46t.onrender.com/api/health)
+- **GitHub Repository:** [SakalaRahul/ApplyFlow](https://github.com/SakalaRahul/ApplyFlow)
+
+The frontend is deployed on Vercel, the backend is hosted on Render, and MongoDB Atlas is used for database storage.
+
 ## Features
 
 - User registration and login
@@ -18,16 +26,18 @@ ApplyFlow is a full-stack job application tracking website that helps users orga
 - Responsive desktop and mobile layouts
 - Loading, empty, validation, success, and error states
 
-## Technology stack
+## Technology Stack
 
 - **Frontend:** React 19, Vite
 - **Backend:** Node.js, Express 5
 - **Database:** MongoDB, Mongoose
-- **Hosted database:** MongoDB Atlas
+- **Hosted Database:** MongoDB Atlas
 - **Authentication:** JSON Web Tokens (JWT)
 - **Validation:** express-validator
-- **Backend testing:** Node.js test runner
-- **Frontend checks:** Oxlint and Vite production build
+- **Backend Testing:** Node.js test runner
+- **Frontend Checks:** Oxlint and Vite production build
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Render
 
 ## Architecture
 
@@ -58,18 +68,18 @@ ApplyFlow/
 
 The frontend calls the backend through the shared `apiRequest` helper and sends the JWT as a Bearer token for protected requests. The backend validates request data, identifies the authenticated user, and returns only applications owned by that user.
 
-## API endpoints
+## API Endpoints
 
 ### Health
 
 | Method | Endpoint | Authentication | Purpose |
-|---|---|---:|---|
+|---|---|---|---|
 | GET | `/api/health` | No | Health check |
 
 ### Authentication
 
 | Method | Endpoint | Authentication | Purpose |
-|---|---|---:|---|
+|---|---|---|---|
 | POST | `/api/auth/register` | No | Register a user |
 | POST | `/api/auth/login` | No | Log in and receive a JWT |
 | GET | `/api/auth/me` | Bearer token | Get the current user |
@@ -79,7 +89,7 @@ Registration requires `fullName`, `email`, `phone`, and `password`. The confirm-
 ### Applications
 
 | Method | Endpoint | Authentication | Purpose |
-|---|---|---:|---|
+|---|---|---|---|
 | GET | `/api/applications` | Bearer token | List applications |
 | POST | `/api/applications` | Bearer token | Create an application |
 | GET | `/api/applications/:id` | Bearer token | Get one application |
@@ -88,7 +98,7 @@ Registration requires `fullName`, `email`, `phone`, and `password`. The confirm-
 
 The list endpoint accepts `search`, `status`, `sort`, `page`, and `limit` query parameters. `search` matches company or position, `status` accepts Applied, Interview, Selected, or Rejected, and `sort` accepts `asc` or `desc` based on applied date.
 
-## Database models
+## Database Models
 
 ### User
 
@@ -116,22 +126,22 @@ Legacy users without `fullName` or `phone` can still log in.
 
 The application owner is set by the backend. The update route requires company and position and resets omitted status to Applied, so edit requests retain and send complete current values.
 
-## Windows installation
+## Windows Installation
 
-Prerequisites:
+### Prerequisites
 
 - Node.js and npm
 - MongoDB Atlas account and database access
 - Git
 
-### 1. Clone and open the project
+### 1. Clone and Open the Project
 
 ```powershell
 git clone <your-repository-url>
 cd ApplyFlow
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
 Install backend dependencies:
 
@@ -147,7 +157,7 @@ cd frontend
 npm install
 ```
 
-### 3. Configure backend environment variables
+### 3. Configure Backend Environment Variables
 
 Copy `backend/.env.example` to `backend/.env`, then replace placeholders only with values you create or obtain for your own environment.
 
@@ -166,7 +176,7 @@ DNS_SERVERS=
 
 `MONGODB_URI` must not be reused as a fallback for test setup.
 
-### 4. Configure frontend environment variables
+### 4. Configure Frontend Environment Variables
 
 Create `frontend/.env.local` using this public configuration placeholder:
 
@@ -176,7 +186,7 @@ VITE_API_URL=http://localhost:5000
 
 Do not place database URIs, JWT secrets, MongoDB credentials, or passwords in Vite environment variables. Browser-visible `VITE_*` values must be treated as public.
 
-## Running locally
+## Running Locally
 
 Start the backend in one Windows terminal:
 
@@ -208,7 +218,7 @@ node --test test/applications.test.js
 
 The suite uses `TEST_MONGODB_URI` exclusively and applies database-name, cleanup, and test-record safeguards. Do not point it at a production or shared database.
 
-### Verified backend result
+### Verified Backend Result
 
 The reported integration suite result was:
 
@@ -217,7 +227,7 @@ The reported integration suite result was:
 
 This result was produced in an environment with `TEST_MONGODB_URI` configured. The result is for the integration suite as reported by the project verification process.
 
-### Frontend checks
+### Frontend Checks
 
 Run these in the frontend directory:
 
@@ -235,16 +245,18 @@ No browser automation or screenshot verification has been claimed.
 
 ## Screenshots
 
-Add project screenshots here when they are available:
+Project screenshots can be added to the repository under `docs/screenshots/`.
 
-- `![ApplyFlow login and registration](docs/screenshots/authentication.png)`
-- `![ApplyFlow dashboard](docs/screenshots/dashboard.png)`
-- `![Application management](docs/screenshots/applications.png)`
-- `![Mobile layout](docs/screenshots/mobile-layout.png)`
+Suggested screenshots:
 
-These are placeholders until the corresponding images are added to the repository.
+- `docs/screenshots/authentication.png` — Login and registration
+- `docs/screenshots/dashboard.png` — Dashboard and statistics
+- `docs/screenshots/applications.png` — Application management
+- `docs/screenshots/mobile-layout.png` — Responsive mobile layout
 
-## AI-assisted development
+Add the corresponding Markdown image references here after the actual screenshot files have been added to the repository.
+
+## AI-Assisted Development
 
 Code0 was used as a coding and verification assistant across several activities:
 
@@ -275,23 +287,20 @@ Code0 was used as a coding and verification assistant across several activities:
 
 Code0 suggestions were treated as implementation assistance. Repository behavior and verification were reviewed against actual source files and available test/build results.
 
-## Known limitations
+## Known Limitations
 
 - The JWT is stored in `sessionStorage`, so browser JavaScript can access it; this leaves the app exposed to token theft if an XSS vulnerability is present.
 - Confirm password and terms acceptance are validated only on the frontend and are not stored by the backend.
 - Dashboard statistics use multiple list requests rather than a dedicated statistics endpoint.
-- The root README does not yet include real screenshots.
 - No automated end-to-end browser test suite is configured.
-- Browser-based production deployment is not configured or documented as deployed.
 - MongoDB Atlas connectivity and `TEST_MONGODB_URI` setup remain environment-dependent.
 
-## Future improvements
+## Future Improvements
 
-- Add automated browser and end-to-end tests
-- Add a dedicated, server-side dashboard statistics endpoint
-- Add reminders and application follow-up dates
-- Add document and resume attachment support
-- Improve account-security options, including shorter-lived tokens or secure refresh-token handling
-- Add stronger CSP and XSS protections
-- Add pagination for dashboard activity or dedicated saved views
-- Add a production deployment guide for a frontend host and backend host
+- Add automated browser and end-to-end tests.
+- Add a dedicated, server-side dashboard statistics endpoint.
+- Add reminders and application follow-up dates.
+- Add document and resume attachment support.
+- Improve account-security options, including shorter-lived tokens or secure refresh-token handling.
+- Add stronger CSP and XSS protections.
+- Add pagination for dashboard activity or dedicated saved views.
