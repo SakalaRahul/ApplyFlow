@@ -8,12 +8,15 @@ const createAuthResponse = (user) => ({
   user: {
     id: user._id.toString(),
     email: user.email,
+    fullName: user.fullName,
   },
 });
 
 export const register = async (req, res) => {
   try {
     const user = await User.create({
+      fullName: req.body.fullName,
+      phone: req.body.phone,
       email: req.body.email,
       password: req.body.password,
     });
@@ -46,7 +49,7 @@ export const login = async (req, res) => {
   return res.status(200).json(createAuthResponse(user));
 };
 export const getCurrentUser = async (req, res) => {
-  const user = await User.findById(req.userId).select('email');
+  const user = await User.findById(req.userId).select('email fullName');
 
   if (!user) {
     return res.status(404).json({
@@ -60,6 +63,7 @@ export const getCurrentUser = async (req, res) => {
     user: {
       id: user._id.toString(),
       email: user.email,
+      fullName: user.fullName,
     },
   });
 };

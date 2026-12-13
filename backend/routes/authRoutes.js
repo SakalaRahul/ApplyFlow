@@ -40,8 +40,26 @@ const passwordValidation = body('password')
   .custom((password) => Buffer.byteLength(password, 'utf8') <= 72)
   .withMessage('Password must not exceed 72 bytes.');
 
+const fullNameValidation = body('fullName')
+  .isString()
+  .withMessage('Full name must be a string.')
+  .bail()
+  .trim()
+  .isLength({ min: 2, max: 100 })
+  .withMessage('Full name must be between 2 and 100 characters.');
+
+const phoneValidation = body('phone')
+  .isString()
+  .withMessage('Phone number must be a string.')
+  .bail()
+  .trim()
+  .matches(/^\+[1-9]\d{0,14}$/)
+  .withMessage('Phone number must be in E.164 format, such as +919876543210.');
+
 router.post(
   '/register',
+  fullNameValidation,
+  phoneValidation,
   emailValidation,
   passwordValidation,
   validateRequest,
